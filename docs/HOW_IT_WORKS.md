@@ -46,7 +46,7 @@ An unreachable server never looks like being signed out. A code is checked befor
 - **Scores.** From ESPN (unofficial; expect drift), cached about 20 s on the server. Every score carries its source, status and `fetchedAt`; a cached score is never shown as live.
 
 ## Reading
-- **Photo.** One call reads teams, digit rows and grid corners; it never asks for names or phone numbers. Gemini 3.6 Flash on Vertex AI, minimal thinking, using the service account. `POST /api/read` takes a raw image (up to 8 MB), stores nothing and logs nothing.
+- **Photo.** One call reads teams, digit rows and grid corners; it never asks for names or phone numbers. Gemini 3.8 Flash on Vertex AI, low thinking, using the service account. `POST /api/read` takes a raw image (up to 8 MB), stores nothing and logs nothing.
 - **Names.** One call (`POST /api/read-names`) reads all 100 names from the straightened grid. They are saved unconfirmed ("?") until a person taps "Looks right" or retypes them, and are not re-read unless asked.
 - **Grid placement.** The model's corners are a first guess. `snapGrid` (`packages/vision`, pure TypeScript) snaps them onto the printed lines; it fixes sideways or size errors up to about 0.4 block, not per-corner errors, and a wrong snap cannot be told from its score. So the marked photo and drag-to-adjust are the real safety net. A dragged corner is clamped to the photo; Undo keeps 20 moves; a corner more than 6% outside the photo raises a "Fix the grid" banner. A grid cut off by the photo is flagged and a winner in the cut-off part is listed, not marked.
 - **Games.** Suggestions are team-based: head-to-head first, newest first; otherwise recent games plus text search.

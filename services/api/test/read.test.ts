@@ -97,7 +97,9 @@ describe("parseRead / GeminiReader", () => {
   });
   it("calls Vertex with the image and skips thought parts", async () => {
     let sent: any;
-    const fetcher = (async (_u: string, init: any) => {
+    let url = "";
+    const fetcher = (async (u: string, init: any) => {
+      url = u;
       sent = JSON.parse(init.body);
       return new Response(
         JSON.stringify({
@@ -107,11 +109,13 @@ describe("parseRead / GeminiReader", () => {
         { status: 200 },
       );
     }) as unknown as typeof fetch;
-    const r = new GeminiReader("proj", "gemini-3.6-flash", fetcher);
+    const r = new GeminiReader("proj", undefined, fetcher); // the defaults: Gemini 3.8 Flash, low thinking
     (r as any).auth = { getAccessToken: async () => "tok" };
     const out = await r.read(new Uint8Array([1, 2, 3]), "image/jpeg");
     expect(out.read.left_team).toBe("COMMANDERS");
     expect(out.usage).toEqual({ in: 10, out: 12 });
+    expect(url).toContain("/models/gemini-3.8-flash:generateContent");
+    expect(sent.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "low" });
     expect(sent.contents[0].parts[0].inlineData).toMatchObject({ mimeType: "image/jpeg", data: "AQID" });
   });
   it("maps upstream errors to ReaderError without leaking the body", async () => {

@@ -80,10 +80,10 @@ export class GeminiReader implements Reader {
   private readonly auth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
   constructor(
     private readonly project: string,
-    private readonly model = "gemini-3.6-flash",
+    private readonly model = "gemini-3.8-flash",
     private readonly fetcher: typeof fetch = fetch,
-    /** 3.6 Flash allows "minimal"; 3.7 and 3.8 Flash need "low". */
-    private readonly thinking: string = "minimal",
+    /** 3.8 Flash needs "low" (3.6 Flash allowed "minimal"). Measured on the sample sheets: same digits and names as 3.6 at the same tokens. */
+    private readonly thinking: string = "low",
   ) {}
 
   private async generate(parts: unknown[]) {
@@ -92,7 +92,7 @@ export class GeminiReader implements Reader {
     const res = await this.fetcher(url, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "x-goog-user-project": this.project, "Content-Type": "application/json" },
-      // Minimal thinking: measured on real sheets, thinking adds cost and time but no accuracy for reading handwriting.
+      // Low thinking: measured on real sheets, more thinking adds cost and time but no accuracy for reading handwriting.
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
         generationConfig: { maxOutputTokens: 16384, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: this.thinking } },

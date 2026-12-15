@@ -10,7 +10,7 @@ Reading a sheet from a photo is the one step a model does, so it's the step wort
 
 The model only suggests. Everything it reads is checked by a person or by a rule before it counts. The details below are for developers.
 
-How well vision models read a pool sheet, and why the app reads the way it does. The reader is **Gemini 3.6 Flash on Vertex AI**, one call for the photo (teams, digits, grid corners) and one call for all 100 names, with minimal thinking. Names and phone numbers are never requested in the photo read. The model only proposes; a person confirms.
+How well vision models read a pool sheet, and why the app reads the way it does. The reader is **Gemini 3.8 Flash on Vertex AI**, one call for the photo (teams, digits, grid corners) and one call for all 100 names, with low thinking. (Everything below was measured on Gemini 3.6 Flash with minimal thinking, which Google retires for existing projects on 2027-01-28; see "Replacing Gemini 3.6 Flash" at the end.) Names and phone numbers are never requested in the photo read. The model only proposes; a person confirms.
 
 ## Photo read: teams, digits, corners
 Measured on 4 real sheets x 4 models x 2 runs (32 calls) with the same prompt, against truth files confirmed by the sheet's owner. Claude was called through the Anthropic API and Gemini through Vertex AI (global endpoint).
@@ -69,3 +69,23 @@ Through the real browser path (canvas-straightened grid, thinking minimal) on th
 Printed-text OCR cannot read cursive in coloured ink over ruled lines, and the handwriting model is trained on clean single black lines. Local OCR is not viable for names, and fine-tuning one would need thousands of labelled blocks.
 
 **Accuracy to expect.** An owner checked all 100 names of one sheet against straightened row strips: the saved reading matched 99/100, but the review boxes were prefilled with the saved reading, so unnoticed errors count as right and that figure overstates accuracy. The same photo scored 89/100 against an independent transcription. True accuracy is probably 85-90%; the misses are about one letter wrong, and one or two blocks are unreadable even to a person. Fixes go through the block panel and "Maybe also".
+
+## Replacing Gemini 3.6 Flash (December 2026)
+Google retires 3.6 Flash on Vertex AI for existing projects on 2027-01-28 (3.7 Flash the same day). Compared on the four sample sheets, 2 runs each, with the app's prompts and parsers: 3.6 Flash (minimal thinking), 3.8 Flash (low) and Gemini 4 Hydrogen (low, its lowest tested level). Each run was a photo read plus a names read from a grid straightened with the known corners (`packages/vision/test/fixtures/parity.json`).
+
+| | 3.6 Flash | 3.8 Flash (now used) | 4 Hydrogen |
+|---|---|---|---|
+| Digits (0-9 rows, same as 3.6, match fixture) | 8/8 | 8/8 | 8/8 |
+| Names vs the Eagles/Commanders fixture (of 100) | 93, 97 | 93, 93 | 93, 93 |
+| Corner error, mean (% of image width) | 1.46 | 1.01 | 0.41 |
+| Worst corner on the tilted, cropped Patriots sheet (blocks) | 0.63 | 0.61 | 0.13 |
+| Tokens per sheet (in / out / thinking) | 2.9k / 0.8k / 0 | 2.9k / 0.8k / 0 | 3.1k / 0.8k / 1.7k |
+| Median time per sheet | 5 s | 11 s | 28 s |
+| Cost per sheet at list price, now / from 2027-01-01 | $0.005 / $0.010 | $0.005 / $0.011 | $0.023 / $0.023 |
+
+- **3.8 Flash matched 3.6 Flash** on digits, teams and names at the same tokens and price, and it is supported well past January (one source says September 2027 or later). It is the model used.
+- **Hydrogen** read the corners best, but spends about 1.7k thinking tokens per sheet at `low`, so it costs about twice as much from January and is about five times slower. Worth another look only if corner placement on tilted photos becomes a real problem.
+- **Repeating the photo read does not fix corners.** The Patriots error was 0.61 block on both runs of 3.8 Flash and on their average: it is a consistent offset, not noise. Disagreement between runs (0.22 block there) could flag a risky photo.
+- **Limits.** The sample names are made up and easy, so this cannot separate the models on hard handwriting; the 83-89% figures above are still the real-handwriting measurements. The names test straightened the grid with the true corners, which the app does not have (it uses the snapped and adjusted corners). Two runs per model is a small sample.
+- **Not tested:** Flash-Lite 3.5 misread a printed team name on one call and was dropped; Gemini 4 Argon was dropped (retired 2026-12-15).
+- **Real use so far (3.6 Flash, 28 calls, Nov 21 to Dec 13):** 31k tokens in and 9.6k out, about 6 cents at the introductory price (about 12 cents from 2027-01-01), around $0.004 per sheet. This is an estimate from token counts and list prices, not a bill. #14 still needs real billing.
