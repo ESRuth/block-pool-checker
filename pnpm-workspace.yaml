@@ -14,7 +14,9 @@ overrides:
   # (@google-cloud/firestore-api 0.2 -> google-gax 5 -> gaxios 7 -> rimraf 5) and through workbox-build (PWA build only).
   # Tested: PWA precache list identical, lint, tests and e2e pass. Remove once Firestore moves to firestore-api on google-gax 6
   # and workbox-build updates; check with `pnpm why glob minimatch -r`.
-  glob: ">=14.0.2"
+  glob: ">=14.0.6 <15"
   minimatch: ">=11.0.1"
   # Advisory in the XML parser that @google-cloud/storage pulls in (patched in 5.12.0). Check with `pnpm why fast-xml-parser -r`; drop once Google's library requires it.
   fast-xml-parser: ">=5.12.0"
+  # terser (vite's optional minifier, and workbox-build's) before 5.51.3 can leak input source in a sourcemap. Build tooling only; drop once vite and workbox-build's ranges resolve to a patched version on their own.
+  terser: ">=5.51.3"
