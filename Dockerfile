@@ -1,6 +1,7 @@
 # One image: the API plus the built web app, so the phone talks to a single address.
-FROM node:24-slim AS build
-RUN corepack enable
+FROM node:26-slim AS build
+# Node 25+ images no longer ship corepack. pnpm 11 switches itself to the exact version in package.json's packageManager.
+RUN npm install -g pnpm@11
 WORKDIR /app
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY packages/engine/package.json packages/engine/
@@ -14,8 +15,8 @@ COPY packages packages
 COPY apps/web apps/web
 RUN pnpm --filter @bpc/web exec vite build
 
-FROM node:24-slim
-RUN corepack enable
+FROM node:26-slim
+RUN npm install -g pnpm@11
 WORKDIR /app
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY packages/engine/package.json packages/engine/
