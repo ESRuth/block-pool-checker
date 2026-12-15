@@ -74,4 +74,4 @@ Stages (posted, draft, published, deleted, gone) are defined in [GLOSSARY.md](GL
 ## Stack and cost
 TypeScript, pnpm workspaces, Vitest. Layout is in the [README](../README.md). Firestore only through the server-side `@google-cloud/firestore`, behind repository interfaces; photos in a private bucket read and written only by the API (no signed URLs); no Firebase SDK, Auth or Hosting. The service worker caches the app shell only; every `/api/*` call goes to the network.
 
-Model calls cost money. Guards: revocable counted personal keys, the owner code, the daily read cap, image size limits, Cloud Run `--max-instances 3`, and a $10 monthly budget alert (which does not stop spending).
+Model calls cost money: about half a cent per sheet (one photo read and one names read), about one cent from 2027-01-01 when Google's introductory price ends (measured in [READER_RESULTS.md](READER_RESULTS.md)). At that rate 100 sheets a month is about a dollar. Guards: revocable counted personal keys, the owner code, the daily read cap, image size limits, Cloud Run `--max-instances 3`, and a $10 monthly budget alert (which does not stop spending).

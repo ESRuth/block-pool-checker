@@ -6,7 +6,7 @@ Reading a sheet from a photo is the one step a model does, so it's the step wort
 - **Teams: right** whenever they're written on the sheet. When they aren't, the model says so and the app asks.
 - **Names: about 85 to 90% right** on handwriting, which is a hard thing to read. The misses are usually a letter or so off, and a few are unreadable even to a person. That's why names show "?" until someone confirms them, and why the winner's name is checked against the photo.
 - **The grid: close, and the weakest part.** The app then snaps it to the printed lines and shows it for you to adjust before anything is scored.
-- **Cost: about half a cent per sheet**, and a few seconds to read.
+- **Cost: about half a cent per sheet** until the end of 2026, then about one cent when Google's introductory price ends. A sheet takes a few seconds to read.
 
 The model only suggests. Everything it reads is checked by a person or by a rule before it counts. The details below are for developers.
 
@@ -56,7 +56,7 @@ Scored on 3 owner-verified sheets (300 blocks), exact match ignoring case and pu
 | 1 grid, Flash-Lite 3.1 | 1 | 81% | cheaper, worse |
 | Gemma 4 26B (grid / rows) | 1 / 10 | 44% / 58% | far too inaccurate |
 
-Through the real browser path (canvas-straightened grid, thinking minimal) on the Eagles/Commanders sheet: 89/100 exact against the hand-typed fixture in 15 s end to end (row strips scored 72-74/100 in 50-65 s). Price (Gemini 3.6/3.7/3.8 Flash, introductory through 2026-12-31): $0.75 in / $3.75 out per 1M tokens, doubling on 2027-01-01. A whole sheet (photo read plus names) is about half a cent.
+Through the real browser path (canvas-straightened grid, thinking minimal) on the Eagles/Commanders sheet: 89/100 exact against the hand-typed fixture in 15 s end to end (row strips scored 72-74/100 in 50-65 s). Price (Gemini 3.6/3.7/3.8 Flash, introductory through 2026-12-31): $0.75 in / $3.75 out per 1M tokens, doubling on 2027-01-01. A whole sheet (photo read plus names) is about half a cent, or about one cent from 2027-01-01.
 
 **Free local OCR** (no model calls), same 300 blocks, one straightened crop per block:
 
@@ -88,4 +88,4 @@ Google retires 3.6 Flash on Vertex AI for existing projects on 2027-01-28 (3.7 F
 - **Repeating the photo read does not fix corners.** The Patriots error was 0.61 block on both runs of 3.8 Flash and on their average: it is a consistent offset, not noise. Disagreement between runs (0.22 block there) could flag a risky photo.
 - **Limits.** The sample names are made up and easy, so this cannot separate the models on hard handwriting; the 83-89% figures above are still the real-handwriting measurements. The names test straightened the grid with the true corners, which the app does not have (it uses the snapped and adjusted corners). Two runs per model is a small sample.
 - **Not tested:** Flash-Lite 3.5 misread a printed team name on one call and was dropped; Gemini 4 Argon was dropped (retired 2026-12-15).
-- **Real use so far (3.6 Flash, 28 calls, Nov 21 to Dec 13):** 31k tokens in and 9.6k out, about 6 cents at the introductory price (about 12 cents from 2027-01-01), around $0.004 per sheet. This is an estimate from token counts and list prices, not a bill. #14 still needs real billing.
+- **Real use so far (3.6 Flash, 28 calls, Nov 21 to Dec 13):** 31k tokens in and 9.6k out, about 6 cents at the introductory price (about 12 cents from 2027-01-01), around $0.004 per sheet. This is an estimate from the model's token counts (Cloud Monitoring) and list prices, not a bill: the project has no billing export, so billed dollars cannot be read from the command line. Vertex bills by token, so the real bill should be close; to see it, open Billing reports in the Cloud console and filter by Vertex AI.

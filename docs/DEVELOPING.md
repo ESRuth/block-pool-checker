@@ -6,7 +6,7 @@ Setting up, running and deploying Block Pool Checker. What the app does is in [H
 | To | You need |
 |---|---|
 | Run it locally, offline, free | Node 24, pnpm 11. No account, no keys: run the API with `READER=stub`. |
-| Read photos with a model | A Google Cloud project with the Vertex AI API on. The reader is Gemini 3.8 Flash on the global Vertex endpoint, called with the service account's identity (no API key). Change it with `READER_MODEL` / `READER_THINKING`. A sheet costs about half a cent to read; `READ_CAP_PER_DAY` limits each invited person. |
+| Read photos with a model | A Google Cloud project with the Vertex AI API on. The reader is Gemini 3.8 Flash on the global Vertex endpoint, called with the service account's identity (no API key). Change it with `READER_MODEL` / `READER_THINKING`. A sheet costs about half a cent to read (about one cent from 2027-01-01, when the introductory price ends); `READ_CAP_PER_DAY` limits each invited person. |
 | Save sheets | Firestore (Native mode) for sheets, venues and people, and a private Cloud Storage bucket for photos. Locally the API keeps both in memory. |
 | Host it | Cloud Run, one container (API plus the built web app). Steps and every env var: [DEPLOY.md](DEPLOY.md). |
 | Live scores | Nothing to sign up for: the ESPN scoreboard is used without a key. It is unofficial and may change; the app then shows the last stored score marked "not live". |
